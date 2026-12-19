@@ -227,7 +227,7 @@ for ((i = 0; i < ${#animals[@]}; i++)); do
         b="${animals[j]}"
         if mutant=$(cross_animals "$a" "$b"); then
             echo "$mutant" >> "$OUTPUT_FILE"
-            echo -e "  ${FG_GREEN}+${NOCOLOR} $a + $b -> ${FG_YELLOW}${mutant}${NOCOLOR}"
+            echo -e "  $a ${FG_GREEN}+${NOCOLOR} $b -> ${FG_YELLOW}${mutant}${NOCOLOR}"
             ((created++))
         else
             ((skipped++))
