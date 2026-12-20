@@ -133,8 +133,8 @@ cross_animals() {
         return 0
     fi
 
-    # Правило 3: 3+ слогов + 2+ слогов -> первые 2 слога A + о + последний слог B
-    # (пример: крокодил + собака -> крокобака)
+    # Правило 3: 3+ слогов + 2+ слогов -> начало A до третьей гласной + о + часть B после предпоследней гласной
+    # (пример: крокодил + собака -> крокодока)
     if ((sa >= 3 && sb >= 2)); then
         prefix=$(prefix_n_syllables "$a" 2)
         suffix=$(suffix_n_syllables "$b" 1)
@@ -209,8 +209,16 @@ if [[ ${#animals[@]} -lt 2 ]]; then
     exit 1
 fi
 
-# Очистка выходного файла перед записью новых результатов
-: > "$OUTPUT_FILE"
+# Проверка, что выходной путь не является каталогом, и очистка файла
+if [[ -d "$OUTPUT_FILE" ]]; then
+    echo -e "${FG_RED}Ошибка: '$OUTPUT_FILE' является каталогом.${NOCOLOR}" >&2
+    exit 1
+fi
+
+if ! : > "$OUTPUT_FILE" 2>/dev/null; then
+    echo -e "${FG_RED}Ошибка: не удалось записать в файл '$OUTPUT_FILE'.${NOCOLOR}" >&2
+    exit 1
+fi
 
 created=0
 skipped=0
@@ -226,7 +234,10 @@ for ((i = 0; i < ${#animals[@]}; i++)); do
         a="${animals[i]}"
         b="${animals[j]}"
         if mutant=$(cross_animals "$a" "$b"); then
-            echo "$mutant" >> "$OUTPUT_FILE"
+            if ! echo "$mutant" >> "$OUTPUT_FILE"; then
+                echo -e "${FG_RED}Ошибка: не удалось записать строку в '$OUTPUT_FILE'.${NOCOLOR}" >&2
+                exit 1
+            fi
             echo -e "  $a ${FG_GREEN}+${NOCOLOR} $b -> ${FG_YELLOW}${mutant}${NOCOLOR}"
             ((created++))
         else
