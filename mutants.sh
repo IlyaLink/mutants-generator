@@ -209,12 +209,19 @@ if [[ ${#animals[@]} -lt 2 ]]; then
     exit 1
 fi
 
-# Проверка, что выходной путь не является каталогом, и очистка файла
+# Проверка, что выходной путь не является каталогом
 if [[ -d "$OUTPUT_FILE" ]]; then
     echo -e "${FG_RED}Ошибка: '$OUTPUT_FILE' является каталогом.${NOCOLOR}" >&2
     exit 1
 fi
 
+# Защита от перезаписи входного файла (включая ./файл и симлинки)
+if [[ -e "$OUTPUT_FILE" && "$INPUT_FILE" -ef "$OUTPUT_FILE" ]]; then
+    echo -e "${FG_RED}Ошибка: входной и выходной файлы не могут совпадать ('$OUTPUT_FILE').${NOCOLOR}" >&2
+    exit 1
+fi
+
+# Очистка выходного файла перед записью новых результатов
 if ! : > "$OUTPUT_FILE" 2>/dev/null; then
     echo -e "${FG_RED}Ошибка: не удалось записать в файл '$OUTPUT_FILE'.${NOCOLOR}" >&2
     exit 1
